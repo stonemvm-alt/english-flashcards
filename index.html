@@ -638,7 +638,10 @@ function quickQueue(){
     return [...due,...rest].slice(0,n);
   };
   const m=pick(dialogues,2), v=pick(vs,3), w=pick(words,GOAL-m.length-v.length);
-  st.queue=shuffle([...m,...v,...w]); st.pos=0; st.total=st.queue.length; st.flipped=false; st.extra=false; st.answeredTest=false; st.quick=true;
+  // Assign direction once per queue entry, so retries use the same prompt.
+  const wordPrompts=shuffle(w).map((c,i)=>({...c,quickDir:i<Math.round(w.length*0.8)?"ru":"en"}));
+  const recallPrompts=[...m,...v].map(c=>({...c,quickDir:"ru"}));
+  st.queue=shuffle([...recallPrompts,...wordPrompts]); st.pos=0; st.total=st.queue.length; st.flipped=false; st.extra=false; st.answeredTest=false; st.quick=true;
 }
 function buildQueue(force){
   st.quick=false;
@@ -707,7 +710,7 @@ function lessonChips(){
 function renderControls(){
   let h="";
   if(st.quick){
-    h+=`<p class="mist-note">Короткая сессия: слова из выбранных уроков, неправильные глаголы и диалоги. Чтобы выйти, нажмите «5 минут» ещё раз или выберите раздел.</p>`;
+    h+=`<p class="mist-note">Короткая сессия: примерно 80% слов и фраз — с русского на английский. Глаголы и диалоги — тоже по русскому тексту. Чтобы выйти, нажмите «5 минут» ещё раз или выберите раздел.</p>`;
   } else if(st.tab==="mist"){
     h+=`<p class="mist-note">Читайте эталонные диалоги или воспроизводите английские реплики по русскому тексту.</p>`;
     h+=`<div class="row"><span class="label">Режим</span><button class="chip plain" data-ddir="en" aria-pressed="${st.dialogDir==="en"}">English → русский</button><button class="chip plain" data-ddir="ru" aria-pressed="${st.dialogDir==="ru"}">Русский → English</button></div>`;
@@ -755,25 +758,26 @@ function renderArea(){
   }
   if(c.kind==="v" && st.verbMode==="test" && !st.quick) return renderTest(c);
   if(c.kind==="d"){
-    const ruFirst=st.dialogDir==="ru", showEn=!ruFirst||st.flipped;
+    const ruFirst=(st.quick?c.quickDir:st.dialogDir)==="ru", showEn=!ruFirst||st.flipped;
     area.innerHTML=`<section class="dialogue"><h2>${esc(c.topic)}</h2><button class="chip plain" id="translate">${ruFirst?(st.flipped?"Скрыть английский текст":"Показать английский текст"):(st.flipped?"Скрыть перевод":"Показать перевод")}</button>${c.pairs.map(([en,ru],i)=>`<div class="utterance"><div class="meta">${i%2?"B":"A"}${canSpeak&&showEn?`<button class="speak" data-say="${esc(en)}" aria-label="Прослушать реплику">${SPK}</button>`:""}</div><div class="dialog-en">${esc(ruFirst?ru:en)}</div>${st.flipped?`<div class="sub">${esc(ruFirst?en:ru)}</div>`:""}</div>`).join("")}${canSpeak&&showEn?`<button class="chip plain" data-say="${esc(c.en)}">▶ Весь диалог</button>`:""}</section><div class="answer" style="margin-top:14px"><button class="btn-again" id="b-again">Ещё раз</button><button class="btn-know" id="b-know">Знаю</button></div>`;
     $("translate").onclick=flip; $("b-again").onclick=()=>grade(false); $("b-know").onclick=()=>grade(true); area.querySelectorAll("[data-say]").forEach(b=>b.onclick=()=>speak(b.dataset.say)); return;
   }
   const lesson = c.l ? `<span class="lesson-tag" style="--c:var(--l${c.l})">Урок ${c.l}</span>` : `<span>Полезный глагол</span>`;
+  const dir=st.quick?c.quickDir:st.dir;
   let front, back;
   if(c.kind==="v"){
-    front=`<div class="term">${esc(c.b)}</div><div class="sub">${esc(c.ru)}</div>`;
+    front=st.quick&&dir==="ru"?`<div class="term">${esc(c.ru)}</div><div class="sub">Вспомните V1, V2 и V3</div>`:`<div class="term">${esc(c.b)}</div><div class="sub">${esc(c.ru)}</div>`;
     back=`<div class="sub">${esc(c.ru)}</div><div class="forms">
       <div><span>V1</span><b>${esc(c.b)}</b></div><div><span>Past</span><b>${esc(c.p)}</b></div><div><span>V3</span><b>${esc(c.pp)}</b></div></div>`;
   } else {
     const en=`<div class="term${c.en.length>34?" long":""}">${esc(c.en)}</div>`;
     const ru=`<div class="term${c.ru.length>34?" long":""}">${esc(c.ru)}</div>`;
-    front = st.dir==="en"?en:ru;
-    back = st.dir==="en" ? `<div class="sub">${esc(c.en)}</div>${ru}` : `<div class="sub">${esc(c.ru)}</div>${en}`;
+    front = dir==="en"?en:ru;
+    back = dir==="en" ? `<div class="sub">${esc(c.en)}</div>${ru}` : `<div class="sub">${esc(c.ru)}</div>${en}`;
   }
   const say = c.kind==="v" ? `${c.b}, ${c.p.replace("/"," or ")}, ${c.pp.replace("/"," or ")}` : c.en;
   const spk = canSpeak ? `<button class="speak" data-say="${esc(say)}" aria-label="Послушать произношение">${SPK}</button>` : "";
-  const frontSpk = (c.kind==="w" && st.dir==="en") ? spk : "";
+  const frontSpk = (c.kind==="w" && dir==="en") ? spk : "";
   area.innerHTML = `<div class="stage"><div class="card${st.flipped?" flipped":""}" id="card" role="button" tabindex="0" aria-label="Перевернуть карточку">
       <div class="face front"><div class="meta">${lesson}${frontSpk}</div><div class="main">${front}</div><div class="hint">Нажмите, чтобы перевернуть</div></div>
       <div class="face back" aria-hidden="${!st.flipped}"><div class="meta">${lesson}${spk}</div><div class="main">${back}</div><div class="hint">Вы вспомнили правильно?</div></div>
