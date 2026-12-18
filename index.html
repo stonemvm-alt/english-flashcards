@@ -1,0 +1,880 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><meta name="theme-color" content="#1f3fa6"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg"></head><body>
+<title>English Flashcards</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap">
+<style>
+/* Layout: one narrow study column, like a deck on a desk. Header stats, a segmented switch
+   (words / irregular verbs), lesson "stops" as chips, then one large card and two answer buttons. */
+:root{
+  --paper:#f3f5f9; --card:#ffffff; --ink:#18203a; --muted:#5d6782; --line:#d9dfeb;
+  --accent:#1f3fa6; --accent-soft:#e3e9fb; --know:#1f7a55; --know-soft:#dff2e8;
+  --again:#b5402c; --again-soft:#f8e3de; --shadow:0 1px 2px rgba(24,32,58,.06),0 8px 28px rgba(24,32,58,.08);
+  --f-display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body:"Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  /* lesson line colours — each lesson is a "stop" on its own line */
+  --l1:#c9741a; --l2:#1d7f8c; --l3:#7a4bb5; --l4:#a8452f; --l5:#1f3fa6; --l6:#3e8a3a; --l7:#a3367a; --l8:#5f6b12; --l9:#0b6e99; --l10:#9b3d12; --l11:#146c65;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --paper:#0e1220; --card:#171d30; --ink:#e7eaf4; --muted:#9aa3bd; --line:#2a3250;
+  --accent:#8fa8ff; --accent-soft:#222c50; --know:#5fd09b; --know-soft:#163a2b;
+  --again:#ff8e78; --again-soft:#43211b; --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 28px rgba(0,0,0,.35);
+  --l1:#e8a050; --l2:#4fbccb; --l3:#b08cf0; --l4:#e57c63; --l5:#8fa8ff; --l6:#7cc76f; --l7:#e07ab8; --l8:#c3cf5a; --l9:#5cc0ea; --l10:#ef9a6b; --l11:#65d5c6; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --paper:#0e1220; --card:#171d30; --ink:#e7eaf4; --muted:#9aa3bd; --line:#2a3250;
+  --accent:#8fa8ff; --accent-soft:#222c50; --know:#5fd09b; --know-soft:#163a2b;
+  --again:#ff8e78; --again-soft:#43211b; --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 28px rgba(0,0,0,.35);
+  --l1:#e8a050; --l2:#4fbccb; --l3:#b08cf0; --l4:#e57c63; --l5:#8fa8ff; --l6:#7cc76f; --l7:#e07ab8; --l8:#c3cf5a; --l9:#5cc0ea; --l10:#ef9a6b; --l11:#65d5c6; color-scheme:dark }
+
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 40px}
+.wrap{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
+h1{font-family:var(--f-display);font-weight:800;font-size:clamp(28px,7vw,40px);line-height:1;margin:0;letter-spacing:-.02em;text-wrap:balance}
+h1 small{display:block;font-family:var(--f-body);font-weight:400;font-size:14px;color:var(--muted);letter-spacing:0;margin-top:6px}
+.stats{display:flex;gap:14px;font-variant-numeric:tabular-nums}
+.stat{display:flex;flex-direction:column;align-items:flex-end}
+.stat b{font-family:var(--f-display);font-size:22px;line-height:1}
+.stat span{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px}
+.seg button{border:0;background:transparent;border-radius:9px;padding:10px 6px;line-height:1.2;font-weight:700;color:var(--muted)}
+.seg button[aria-selected="true"]{background:var(--accent);color:var(--card)}
+
+.controls{display:flex;flex-direction:column;gap:10px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.label{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-right:4px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px 6px 8px;font-size:14px;
+  display:inline-flex;align-items:center;gap:7px;font-variant-numeric:tabular-nums}
+.chip .dot{width:12px;height:12px;border-radius:50%;border:3px solid var(--c,var(--muted));background:var(--card)}
+.chip[aria-pressed="true"]{border-color:var(--c,var(--accent));background:color-mix(in srgb,var(--c,var(--accent)) 12%,var(--card))}
+.chip[aria-pressed="true"] .dot{background:var(--c,var(--accent))}
+.chip.plain{padding:6px 12px}
+.chip .n{color:var(--muted);font-size:12px}
+
+.progress{height:6px;background:var(--line);border-radius:6px;overflow:hidden}
+.progress i{display:block;height:100%;background:var(--accent);width:0;transition:width .3s}
+.qinfo{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+
+ .dialogue{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:12px}.dialogue h2{margin:0;font-size:23px}.utterance{padding:12px;background:var(--paper);border-radius:12px}.utterance .meta{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px}.dialog-en{font-size:19px;font-weight:700}.utterance .sub{margin-top:6px;font-size:15px}select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px;max-width:100%}
+/* the card */
+.stage{perspective:1400px}
+.card{position:relative;min-height:280px;border:0;padding:0;background:transparent;width:100%;text-align:left;
+  transform-style:preserve-3d;transition:transform .45s cubic-bezier(.3,.7,.2,1)}
+.card.flipped{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--card);
+  border-radius:18px;box-shadow:var(--shadow);border:1px solid var(--line);padding:22px 22px 18px;display:flex;flex-direction:column;gap:10px}
+.back{transform:rotateY(180deg)}
+.face .meta{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em}
+.lesson-tag{display:inline-flex;align-items:center;gap:6px}
+.lesson-tag::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--c)}
+.face .main{flex:1;display:flex;flex-direction:column;justify-content:center;gap:10px;min-width:0}
+.term{font-family:var(--f-display);font-weight:700;font-size:clamp(24px,6vw,34px);line-height:1.15;overflow-wrap:anywhere;text-wrap:balance}
+.term.long{font-size:clamp(20px,4.8vw,26px)}
+.sub{color:var(--muted);font-size:17px;overflow-wrap:anywhere}
+.hint{font-size:13px;color:var(--muted);text-align:center}
+.forms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.forms div{background:var(--paper);border-radius:10px;padding:8px 10px;min-width:0}
+.forms span{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.forms b{font-family:var(--f-display);font-size:clamp(17px,4.5vw,22px);overflow-wrap:anywhere}
+.speak{border:1px solid var(--line);background:var(--card);border-radius:999px;width:38px;height:38px;display:inline-grid;place-items:center;color:var(--accent)}
+.speak svg{width:18px;height:18px}
+
+.answer{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.answer button{border:0;border-radius:14px;padding:14px 10px;font-weight:700;font-size:16px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.answer small{font-weight:400;font-size:12px;opacity:.8}
+.btn-again{background:var(--again-soft);color:var(--again)}
+.btn-know{background:var(--know-soft);color:var(--know)}
+.btn-flip{grid-column:1/-1;background:var(--accent);color:var(--card)}
+.answer button:disabled{opacity:.45;cursor:default}
+
+.done{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:28px 22px;text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center}
+.done h2{font-family:var(--f-display);margin:0;font-size:26px}
+.done p{margin:0;color:var(--muted);max-width:42ch}
+.done button{border:0;background:var(--accent);color:var(--card);border-radius:12px;padding:12px 18px;font-weight:700}
+
+/* verb test */
+.test{display:flex;flex-direction:column;gap:10px}
+.test label{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.test input{width:100%;font:inherit;font-size:20px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink)}
+.test input.ok{border-color:var(--know);background:var(--know-soft)}
+.test input.bad{border-color:var(--again);background:var(--again-soft)}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fields > div{display:flex;flex-direction:column;gap:4px;min-width:0}
+.feedback{font-size:15px;min-height:1.5em}
+.feedback .good{color:var(--know);font-weight:700}
+.feedback .wrong{color:var(--again);font-weight:700}
+
+.today{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.streak{display:flex;align-items:center;gap:8px;font-variant-numeric:tabular-nums}
+.streak svg{width:22px;height:22px;color:var(--again)}
+.streak.off svg{color:var(--muted)}
+.streak b{font-family:var(--f-display);font-size:24px;line-height:1}
+.streak span{font-size:13px;color:var(--muted);line-height:1.2}
+.goal{flex:1;min-width:150px;display:flex;flex-direction:column;gap:6px}
+.goal-row{display:flex;justify-content:space-between;gap:8px;font-size:14px;font-variant-numeric:tabular-nums}
+.goal-row span:first-child{color:var(--muted)}
+.goal .bar{height:8px;background:var(--line);border-radius:8px;overflow:hidden}
+.goal .bar i{display:block;height:100%;width:0;background:var(--know);transition:width .3s}
+.btn-quick{border:0;background:var(--accent);color:var(--card);border-radius:10px;padding:10px 16px;font-weight:700;white-space:nowrap}
+.btn-quick[aria-pressed="true"]{background:var(--know)}
+.mist-note{font-size:14px;color:var(--muted);margin:0;max-width:60ch}
+.wrong-line{color:var(--again);text-decoration:line-through;text-decoration-thickness:2px;overflow-wrap:anywhere}
+.rule{font-size:15px;color:var(--muted);border-top:1px dashed var(--line);padding-top:8px}
+.kind-tag{display:inline-flex;align-items:center;gap:6px}
+.kind-tag::before{content:"";width:10px;height:10px;border-radius:2px;background:var(--again)}
+.foot{font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}
+.foot button{border:0;background:none;color:var(--muted);text-decoration:underline;padding:0}
+.confirm{display:inline-flex;gap:8px;align-items:center}
+.confirm button.danger{color:var(--again)}
+kbd{font-family:var(--f-body);font-size:12px;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;background:var(--card)}
+
+@media (max-width:460px){ .stats{gap:10px} .stat b{font-size:19px} .face{padding:18px 16px 14px} .card{min-height:300px} }
+@media (prefers-reduced-motion:reduce){ .card{transition:none} .progress i{transition:none} .goal .bar i{transition:none} }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>English Flashcards<small>Слова, фразы и неправильные глаголы из уроков 1–14</small></h1>
+    <div class="stats" aria-live="polite">
+      <div class="stat"><b id="st-due">0</b><span>повторить</span></div>
+      <div class="stat"><b id="st-known">0</b><span>выучено</span></div>
+      <div class="stat"><b id="st-total">0</b><span>всего</span></div>
+    </div>
+  </header>
+
+  <div class="today" aria-live="polite">
+    <div class="streak" id="streak-box"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c.6 3.2-1.2 5-2.6 6.6C8 10.2 7 11.7 7 14a5 5 0 0 0 10 0c0-2-.8-3.4-1.6-4.6-.3 1.3-1 2.2-2 2.6.4-3.4-.4-7.1-1.4-10z"/></svg><b id="streak">0</b><span id="streak-l">дней<br>подряд</span></div>
+    <div class="goal"><div class="goal-row"><span>Сегодня</span><span id="today-n">0 из 15</span></div><div class="bar"><i id="today-bar"></i></div></div>
+    <button class="btn-quick" id="quick" aria-pressed="false">5 минут</button>
+  </div>
+
+  <div class="seg" role="tablist" aria-label="Что повторяем">
+    <button id="tab-words" role="tab" aria-selected="true">Слова и фразы</button>
+    <button id="tab-verbs" role="tab" aria-selected="false">Глаголы</button>
+    <button id="tab-mist" role="tab" aria-selected="false">Диалоги</button>
+  </div>
+
+  <div class="controls" id="controls"></div>
+
+  <div>
+    <div class="qinfo"><span id="q-left"></span><span id="q-mode"></span></div>
+    <div class="progress" aria-hidden="true"><i id="q-bar"></i></div>
+  </div>
+
+  <div id="area"></div>
+
+  <div class="foot">
+    <span id="saved">Прогресс сохраняется в этом браузере.</span>
+    <span id="reset-wrap"><button id="reset">Сбросить прогресс</button></span>
+  </div>
+  <div class="foot"><span><kbd>Пробел</kbd> перевернуть · <kbd>1</kbd> ещё раз · <kbd>2</kbd> знаю</span></div>
+</div>
+
+<script>
+/* ---------- DATA ---------- */
+const LESSONS = {
+  1:"Турция", 2:"Аэропорт", 3:"Отель и метро", 4:"Паб", 5:"Стадион", 6:"Магазин", 7:"Проблемы в поездке", 8:"Опыт и small talk", 9:"Работа и хобби", 10:"Планы и праздники", 11:"Сноуборд, футбол и отпуск", 12:"Работа, CSAT и AI", 13:"Новый год и семейные традиции", 14:"Рабочий день и путешествия"
+};
+// [english, russian, lesson]  (a trailing "!" in type marks a full sentence)
+const W = [
+// Lesson 1
+["honeymoon","медовый месяц",1],["experience","впечатление, опыт",1],["the highlight of the trip","самое яркое в поездке",1],
+["breathtaking","захватывающий дух",1],["take off","взлетать",1],["takeoff","взлёт",1],["land","приземляться",1],
+["scared","напуганный",1],["nervous","взволнованный, нервный",1],["instructor","инструктор",1],
+["It was cold.","Было холодно.",1],["It was fun.","Было весело.",1],["It was funny.","Было смешно.",1],
+["learn English","учить английский (самому)",1],["teach","учить кого-то",1],["study at university","учиться в университете",1],
+["I work for a telecom company.","Я работаю в телеком-компании.",1],["in the original language","на языке оригинала",1],
+["Last year I went to Turkey, to Fethiye.","В прошлом году я ездил в Турцию, в Фетхие.",1],
+["The most amazing experience of the trip was paragliding.","Самым ярким впечатлением поездки был параглайдинг.",1],
+["From the sky, I saw the sea and my hotel.","С неба я видел море и свой отель.",1],
+["I want to learn English to communicate easily when I travel.","Я хочу выучить английский, чтобы легко общаться в поездках.",1],
+// Lesson 2
+["check-in desk","стойка регистрации",2],["I have one bag to check in.","У меня одна сумка в багаж.",2],
+["hand luggage / carry-on","ручная кладь",2],["window seat","место у окна",2],["an aisle seat","место у прохода",2],
+["boarding pass","посадочный талон",2],["gate","выход на посадку",2],["Boarding starts at 10:05.","Посадка начинается в 10:05.",2],
+["scale","весы",2],["Did you pack this bag yourself?","Вы сами собирали эту сумку?",2],["liquids","жидкости",2],
+["batteries / power bank","аккумуляторы / пауэрбанк",2],["security","досмотр",2],["passport control","паспортный контроль",2],
+["I'd like a window seat, please.","Мне, пожалуйста, место у окна.",2],["Here you are.","Вот, пожалуйста (протягиваю).",2],
+["Here it is.","Вот он / она (показываю).",2],["Yes, I did. / No, I didn't.","Да. / Нет. (ответ на Did...?)",2],
+["No, there aren't.","Нет. (ответ на Are there...?)",2],["No, nothing like that.","Нет, ничего такого.",2],
+["Where is gate B12?","Где выход B12?",2],["How long does it take to get to the gate?","Сколько времени идти до выхода?",2],
+["turn left / turn right","поверните налево / направо",2],["go straight ahead","идите прямо",2],["follow the signs","идите по указателям",2],
+["at the end of the corridor","в конце коридора",2],["on your left / on your right","слева / справа",2],["next to","рядом с",2],
+["Good evening! I'm flying to London.","Добрый вечер! Я лечу в Лондон.",2],
+// Lesson 3
+["What's the purpose of your visit?","Какова цель вашего визита?",3],["I'm here for tourism.","Я здесь как турист.",3],
+["I'm going to stay for five days.","Я пробуду пять дней.",3],["Where are you staying?","Где вы остановились?",3],
+["return ticket","обратный билет",3],["Welcome to the UK. Enjoy your stay!","Добро пожаловать в Великобританию! Приятного пребывания!",3],
+["I have a reservation.","У меня бронь.",3],["The booking is under the name Smith.","Бронь на имя Смит.",3],
+["Could you spell that, please?","Не могли бы вы продиктовать по буквам?",3],["key card","ключ-карта",3],
+["lift (US: elevator)","лифт",3],["ground floor","первый этаж (по-нашему)",3],["first floor","второй этаж (по-нашему)",3],
+["check-in / check-out","заселение / выезд",3],["What time is breakfast?","Во сколько завтрак?",3],["Is breakfast included?","Завтрак включён?",3],
+["from 7 to 10 a.m.","с 7 до 10 утра",3],["per person","с человека",3],["Would you like to add it?","Хотите добавить?",3],
+["pay by card / pay in cash","оплатить картой / наличными",3],["I'll pay by card.","Я заплачу картой.",3],
+["It's for two people.","Это на двоих.",3],["How can I get to Stamford Bridge?","Как мне добраться до Стэмфорд Бридж?",3],
+["the Tube","лондонское метро",3],["take the Northern line","ехать по линии Northern",3],["change to the District line","пересесть на линию District",3],
+["get off at...","выйти на станции...",3],["a five-minute walk","пять минут пешком",3],["tap your card","приложить карту",3],
+["First, ... Then, ... After that, ... Finally, ...","Сначала... Потом... После этого... В конце...",3],
+["arrive in London","прибыть в Лондон (город → in)",3],["arrive at the hotel","прибыть в отель (место → at)",3],["arrive home","прибыть домой (без предлога)",3],
+["I'm staying at a hotel in north London.","Я остановился в отеле на севере Лондона.",3],
+// Lesson 4
+["get off","выходить из транспорта",4],["change trains","делать пересадку",4],["cross the street","переходить улицу",4],
+["walk through the park","идти через парк",4],["get to the office","добраться до офиса",4],
+["Can we have two pints, please?","Можно нам две пинты?",4],["a pint of lager","пинта светлого пива",4],["a half of ale","полпинты эля",4],
+["stout","тёмный стаут",4],["on tap","разливное",4],["Do you serve food?","У вас есть еда?",4],["What do you recommend?","Что вы посоветуете?",4],
+["The kitchen is open until 9.","Кухня открыта до 9.",4],["We're at table 12.","Мы за столиком 12.",4],["How long will it be?","Сколько ждать?",4],
+["I'll have the steak and ale pie, please.","Я возьму пирог с говядиной в эле.",4],["fish and chips","рыба с картошкой фри",4],
+["chips (UK)","картошка фри",4],["crisps (UK)","чипсы",4],["mash","картофельное пюре",4],["mushy peas","пюре из зелёного горошка",4],
+["with / without","с / без",4],["prefer","предпочитать",4],["That comes to £33.","Итого 33 фунта.",4],["Enjoy your meal!","Приятного аппетита!",4],
+["How is everything?","Всё ли в порядке? Как еда?",4],["It's delicious! / It's really tasty.","Очень вкусно!",4],["It's a bit salty.","Немного пересолено.",4],
+["Could I have another pint, please?","Можно ещё пинту?",4],["Same again, please!","Повторите, пожалуйста!",4],["Cheers!","Будем! / Спасибо!",4],
+["mate","приятель",4],["on the house","за счёт заведения",4],["Can I get the bill, please?","Можно счёт?",4],
+["Where do I get off?","Где мне выходить?",4],["What time does the kitchen close?","Во сколько закрывается кухня?",4],
+["My wife doesn't like beer.","Моя жена не любит пиво.",4],["My wife prefers fish and chips.","Моя жена предпочитает рыбу с картошкой.",4],
+// Lesson 5
+["Alright, mate?","Привет, как дела?",5],["Is anyone sitting here? — No, it's free.","Здесь кто-нибудь сидит? — Нет, свободно.",5],
+["I'm Alex. Nice to meet you!","Я Алекс. Приятно познакомиться!",5],["I'm from Moscow, Russia.","Я из Москвы, Россия.",5],
+["I support CSKA.","Я болею за ЦСКА.",5],["Which team do you support?","За какую команду болеешь?",5],["What do you do?","Кем ты работаешь?",5],
+["And you? / How about you?","А ты?",5],["kick-off","начало матча",5],["half-time","перерыв",5],["What's the score?","Какой счёт?",5],
+["Who scored?","Кто забил?",5],["win / lose","выиграть / проиграть",5],["a draw","ничья",5],["a fan / a supporter","болельщик",5],
+["the stands","трибуны",5],["row / seat","ряд / место",5],["a home game","домашний матч",5],["against","против",5],
+["What a goal!","Какой гол!",5],["Get in!","Да-а-а! (после гола)",5],["brilliant","блестяще, супер",5],["I reckon...","По-моему...",5],
+["Who do you think will win?","Как думаешь, кто выиграет?",5],["Fancy anything?","Хочешь чего-нибудь?",5],
+["It's very kind of you.","Очень любезно с вашей стороны.",5],["a couple of pints","пара пинт",5],["Me too!","Я тоже!",5],
+["It's not allowed.","Это запрещено.",5],["Told you!","Я же говорил!",5],["What did you think of the match?","Как тебе матч?",5],
+["Would you come back? — Yes, I would!","Вернулся бы? — Да!",5],["I'd love to come back.","Я бы очень хотел вернуться.",5],
+["You should try a pie.","Тебе стоит попробовать пирог.",5],["Can I add you on Instagram?","Можно добавить тебя в Instagram?",5],
+["Let's keep in touch!","Давай будем на связи!",5],["It was great to meet you!","Было очень приятно познакомиться! (на прощание)",5],
+["Take care! / Safe travels!","Береги себя! / Счастливого пути!",5],["I didn't see who scored.","Я не видел, кто забил.",5],
+["I drank a couple of beers in a pub before the match.","Я выпил пару пива в пабе перед матчем.",5],
+["Chelsea won 2:1.","Челси выиграл 2:1.",5],["I added him on Instagram.","Я добавил его в Instagram.",5],
+// Lesson 6
+["Are you looking for anything in particular?","Ищете что-то конкретное?",6],["I'm just looking, thanks.","Я просто смотрю, спасибо.",6],
+["I'm looking for a home shirt.","Я ищу домашнюю футболку клуба.",6],["shirt / T-shirt","футболка клуба / обычная футболка",6],
+["short / shorts","короткий / шорты",6],["this season's","этого сезона",6],["print a name on the back","напечатать имя на спине",6],
+["£15 extra","за доп. плату 15 фунтов",6],["What size are you? — I'm a medium.","Какой у вас размер? — M.",6],
+["small / medium / large","S / M / L",6],["Can I try it on?","Можно примерить?",6],["the fitting room","примерочная",6],
+["How does it fit?","Как сидит?",6],["It's a bit tight.","Немного тесновато.",6],["too big / too small","слишком большой / маленький",6],
+["It fits perfectly.","Сидит идеально.",6],["Could I try a large, please?","Можно примерить L?",6],["Do you have it in a large?","Есть такой в L?",6],
+["Does it come in blue?","Есть такой же синий?",6],["I'll take it.","Беру.",6],["How much is this mug?","Сколько стоит эта кружка?",6],
+["How much are these socks?","Сколько стоят эти носки?",6],["How much do these socks cost?","Сколько стоят эти носки? (через cost)",6],
+["It's for my wife. / They're for my wife.","Это для жены (одна вещь / несколько).",6],
+["this / these","этот / эти",6],["that / those","тот / те",6],["scarf (scarves)","шарф (шарфы)",6],["mug","кружка",6],["keyring","брелок",6],
+["teddy bear","плюшевый мишка",6],["a pair of socks","пара носков",6],["gift-wrapped","в подарочной упаковке",6],
+["How would you like to pay?","Как будете платить?",6],["Can I pay contactless?","Можно бесконтактно?",6],
+["Can I have a receipt, please?","Можно чек, пожалуйста?",6],["return / exchange","вернуть / обменять (вещь)",6],
+["a refund","возврат денег",6],["within 30 days","в течение 30 дней",6],["keep the receipt","сохраните чек",6],
+["pound(s) / pence","фунт(ы) / пенсы",6],["£12.99 — twelve ninety-nine","£12.99 — двенадцать девяносто девять",6],
+["If it doesn't fit, I'll exchange it.","Если не подойдёт, я её обменяю.",6],
+["Can I return it if it doesn't fit my friend?","Можно вернуть, если не подойдёт другу?",6],
+["Have a safe flight home!","Хорошего полёта домой!",6],
+// Lesson 7
+["Good evening, reception.","Добрый вечер, ресепшен.",7],["This is room 214.","Это номер 214.",7],
+["heating / heater","отопление / обогреватель",7],["air conditioning","кондиционер",7],["shower / hot water","душ / горячая вода",7],
+["towels / pillow","полотенца / подушка",7],["kettle / hairdryer","чайник / фен",7],["the safe","сейф",7],["noisy","шумный",7],
+["fix","чинить",7],["warm up","нагреть, согреть",7],
+["The heating doesn't work.","Отопление не работает.",7],["The shower isn't working.","Душ не работает (сейчас).",7],
+["There's no hot water.","Нет горячей воды.",7],["There aren't any towels.","Нет полотенец.",7],
+["The room is too cold.","В номере слишком холодно.",7],
+["Could you send someone to fix it, please?","Не могли бы вы прислать кого-нибудь починить?",7],
+["Could I have some more towels, please?","Можно ещё полотенец?",7],["I'd like to change rooms, please.","Я хотел бы поменять номер.",7],
+["I'm so sorry about that.","Очень сожалею об этом.",7],["right away","сразу же",7],["unfortunately","к сожалению",7],
+["maintenance","техническая служба",7],["first thing in the morning","первым делом утром",7],["in the meantime","а пока",7],
+["a portable heater","переносной обогреватель",7],["Would you prefer to change rooms?","Вы бы предпочли поменять номер?",7],
+["available","свободный, доступный",7],["Shall I send a porter?","Прислать носильщика?",7],
+["Yes, please. / No, thanks, I'm fine.","Да, пожалуйста. / Нет, спасибо, не нужно.",7],
+["a porter","носильщик",7],["help you with your luggage","помочь с багажом",7],
+["in 15 minutes","через 15 минут (от сейчас)",7],["after 15 minutes","спустя 15 минут (после события)",7],
+["You look worried.","Вы выглядите взволнованным.",7],["a black cab","чёрное лондонское такси",7],["a backpack","рюкзак",7],
+["I've left my backpack in a taxi!","Я оставил рюкзак в такси!",7],["I've lost my phone.","Я потерял телефон.",7],
+["I've broken my glasses.","Я разбил очки.",7],["I took a black cab at 10 o'clock.","Я взял такси в 10 часов.",7],
+["There's a camera and a jacket in it.","В нём камера и куртка.",7],["Could you help me find it, please?","Помогите, пожалуйста, его найти.",7],
+["It happens all the time.","Такое случается постоянно.",7],["lost property office","бюро находок",7],["trace","отследить",7],
+["remember","помнить",7],["notice","заметить",7],["get out (of a car)","выйти (из машины)",7],
+["I paid by card, and I've got the receipt.","Я заплатил картой, и у меня есть чек.",7],
+["Good news! They've found your backpack.","Хорошие новости! Ваш рюкзак нашли.",7],
+["They'll bring it at 2 p.m.","Его привезут в 2 часа дня.",7],["I'll be here at 2 p.m.","Я буду здесь в 2 часа дня.",7],
+["the chemist's / a pharmacy","аптека",7],["a pharmacist","аптекарь, фармацевт",7],
+["My wife doesn't feel well.","Жена плохо себя чувствует.",7],["She has a headache.","У неё болит голова.",7],
+["I have a sore throat.","У меня болит горло.",7],["He has a stomachache.","У него болит живот.",7],["I have a cold.","Я простудился.",7],
+["She has a temperature.","У неё температура.",7],["I feel sick.","Меня тошнит.",7],
+["What do you have for a headache?","Что у вас есть от головной боли?",7],
+["painkillers / tablets","обезболивающее / таблетки",7],["a prescription","рецепт",7],
+["Can I get this without a prescription?","Это можно без рецепта?",7],
+["Does she have any allergies? — No, she doesn't.","У неё есть аллергия? — Нет.",7],
+["Is she taking any other medication? — No, she isn't.","Она принимает другие лекарства? — Нет.",7],
+["Has she taken anything today? — No, she hasn't.","Она сегодня что-нибудь принимала? — Нет.",7],
+["I'm sorry to hear that.","Сочувствую.",7],["every four to six hours","каждые 4–6 часов",7],["no more than","не больше чем",7],
+["drink plenty of water","пить много воды",7],["get some rest","отдохнуть",7],
+["If it doesn't get better, she should see a doctor.","Если не станет лучше, ей стоит сходить к врачу.",7],
+["drinks (UK)","выпивка, алкоголь (чаще всего)",7],["avoid","избегать",7],
+["I hope she feels better soon!","Надеюсь, ей скоро станет лучше!",7],
+// Lesson 8
+["Have you ever been to Spain? — Yes, I have.","Вы когда-нибудь были в Испании? — Да.",8],
+["Yes, I have. I went there in 2021.","Да. Я ездил туда в 2021 году.",8],
+["I've never been to Australia.","Я никогда не был в Австралии.",8],["I've been to about 10 countries.","Я был примерно в 10 странах.",8],
+["Have you travelled a lot?","Вы много путешествовали?",8],["Have you ever tried borscht?","Вы когда-нибудь пробовали борщ?",8],
+["No, I've never tried it.","Нет, никогда не пробовал.",8],["ever / never","когда-нибудь / никогда",8],
+["I've been to London.","Я бывал в Лондоне (и вернулся).",8],["He's gone to London.","Он уехал в Лондон (и сейчас там).",8],
+["just / already / yet","только что / уже / ещё не (уже?)",8],["I've just realised...","Я только что понял...",8],
+["Have you already chosen your meal?","Вы уже выбрали блюдо?",8],["I haven't packed yet.","Я ещё не собрал вещи.",8],
+["Have you checked in yet?","Вы уже зарегистрировались?",8],
+["How long have you worked there?","Сколько вы там работаете?",8],["I've worked there for 5 years.","Я работаю там 5 лет.",8],
+["I've worked there since 2018.","Я работаю там с 2018 года.",8],["for / since","в течение (период) / с (момента)",8],
+["twice / many times","дважды / много раз",8],["My boss visited Australia twice last year.","Мой начальник был в Австралии дважды в прошлом году.",8],
+["Looks like...","Похоже, что...",8],["neighbours","соседи",8],["What's Moscow like?","Какая Москва? (впечатление)",8],
+["You should come!","Вам стоит приехать!",8],["unbelievable / amazing","невероятный / потрясающий",8],
+["He said the nature there is amazing.","Он сказал, что природа там потрясающая.",8],
+["As the song says...","Как поётся в песне...",8],["I'll have the chicken, please.","Мне курицу, пожалуйста.",8],
+["Borscht is our national soup.","Борщ — наш национальный суп.",8],["dumplings filled with meat","пельмени (с мясом)",8],
+["beetroot (US: beet)","свёкла",8],["I've heard of it.","Я об этом слышал.",8],["I'd love to try it.","Очень хотел бы попробовать.",8],
+["I often eat Japanese food at work.","Я часто ем японскую еду на работе.",8],
+["I met the CEO of a big tech company.","Я встречался с CEO крупной IT-компании.",8],
+["It is a big telecom company.","Это большая телеком-компания.",8],
+["a nurse","медсестра",8],["deal with people","иметь дело с людьми",8],["stressful / tough","напряжённый / тяжёлый",8],
+["an angry customer","разгневанный клиент",8],["customers / clients","клиенты (операторы, магазины) / клиенты (юристы)",8],
+["complain (about)","жаловаться (на)",8],["They shout at us.","Они кричат на нас.",8],["apologise","извиниться",8],
+["solve the problem","решить проблему",8],["calm down","успокоиться",8],["keep / retain customers","удерживать клиентов",8],
+["In the end, he stayed with us.","В итоге он остался с нами.",8],["I bet your team likes you.","Уверена, ваша команда вас любит.",8],
+["Time flies!","Время летит!",8],["It was nice to meet you too!","Мне тоже было приятно познакомиться!",8],
+// Lesson 9
+["Great to finally meet you!","Рад наконец познакомиться!",9],["project manager","руководитель проекта",9],
+["Tell me a bit about your role.","Расскажите немного о своей роли.",9],["I'm responsible for customer support.","Я отвечаю за поддержку клиентов.",9],
+["I manage a team of 150 people.","Я руковожу командой из 150 человек.",9],["My job is to make sure our customers are happy.","Моя задача — чтобы клиенты были довольны.",9],
+["I've been with this company for 5 years.","Я в этой компании 5 лет.",9],["quality / complaints","качество / жалобы",9],["call centre","колл-центр",9],["improve","улучшать",9],
+["big — bigger — the biggest","большой — больше — самый большой",9],["cheap — cheaper — the cheapest","дешёвый — дешевле — самый дешёвый",9],
+["hot — hotter — the hottest","жаркий — жарче — самый жаркий",9],["busy — busier — the busiest","загруженный — загруженнее — самый загруженный",9],
+["expensive — more expensive — the most expensive","дорогой — дороже — самый дорогой",9],["good — better — the best","хороший — лучше — самый лучший",9],
+["bad — worse — the worst","плохой — хуже — самый плохой",9],["Moscow is cheaper than London.","Москва дешевле Лондона.",9],
+["My team is much bigger than yours.","Моя команда гораздо больше твоей.",9],["Your job is less stressful than mine.","Твоя работа менее напряжённая, чем моя.",9],
+["What's harder?","Что сложнее?",9],["It was the hardest thing I've ever done.","Это было самое трудное, что я когда-либо делал.",9],
+["the most beautiful place I've ever been to","самое красивое место, где я был",9],["I can imagine.","Могу себе представить.",9],
+["Fair point. / You're right.","Справедливо. / Вы правы.",9],["I wouldn't say that...","Я бы не сказал, что...",9],["It depends on the scale.","Это зависит от масштаба.",9],
+["Managing a big team is harder.","Руководить большой командой сложнее.",9],["a customer's problem","проблема клиента",9],["a ready-made solution","готовое решение",9],
+["In my free time, I enjoy playing football.","В свободное время я люблю играть в футбол.",9],["I'm really into running.","Я очень увлекаюсь бегом.",9],
+["I prefer football to running.","Я предпочитаю футбол бегу.",9],["I took part in a corporate tournament.","Я участвовал в корпоративном турнире.",9],
+["We came third.","Мы заняли третье место.",9],["It was a great experience.","Это был отличный опыт.",9],["Congratulations!","Поздравляю!",9],
+["I prefer Moscow to any other city.","Я предпочитаю Москву любому другому городу.",9],["There are places for every budget.","Есть места на любой кошелёк.",9],
+["The best thing to do is to walk around the city centre.","Лучше всего — погулять по центру.",9],["I'm coming to Moscow next spring.","Я приезжаю в Москву весной.",9],
+["I'm looking forward to it!","Жду с нетерпением!",9],["Shall we start the meeting?","Начнём встречу?",9],["It was great chatting with you.","Было приятно пообщаться.",9],
+// Lesson 10
+["I'm going to celebrate New Year with my friends.","Я собираюсь встретить Новый год с друзьями.",10],
+["I'm going to visit my parents on 2 January.","Я собираюсь навестить родителей 2 января.",10],
+["I'm going to Voronezh on 2 January.","Я еду в Воронеж 2 января.",10],
+["I'm going to take ski lessons with my dad.","Я собираюсь брать уроки катания на лыжах с папой.",10],
+["I think it'll snow.","Думаю, пойдёт снег.",10],["It'll be freezing.","Будет ужасно холодно.",10],
+["going to / will","план заранее / решение сейчас, обещание, прогноз",10],
+["Could you send me the report? — Sure, no problem.","Можете прислать отчёт? — Конечно, без проблем.",10],
+["I'll send it to you after the meeting.","Я отправлю его вам после встречи.",10],
+["customer satisfaction report","отчёт об удовлетворённости клиентов",10],
+["Any plans for New Year?","Какие планы на Новый год?",10],["celebrate New Year","встречать (праздновать) Новый год",10],
+["New Year's Eve","канун Нового года",10],["fireworks","фейерверк, салют",10],
+["spend Christmas with my family","провести Рождество с семьёй",10],
+["Merry Christmas and Happy New Year!","С Рождеством и Новым годом!",10],["Have a great holiday!","Хороших праздников!",10],
+["You too! / And the same to you!","И вам того же!",10],["Say hi to your wife!","Передавай привет жене!",10],
+["No rush.","Не спешите.",10],["before you go","перед уходом",10],
+["on 2 January / in January / at midnight","2 января / в январе / в полночь",10],["my parents","мои родители",10],
+["I play — I'm playing — I've played","обычно — сейчас — опыт / до сих пор",10],
+["I'm learning English.","Я учу английский (сейчас, в этот период).",10],["I often play football with my friends.","Я часто играю в футбол с друзьями.",10],
+// Lesson 11
+["everything I wanted to do", "всё, что я хотел сделать", 11],
+["everything I had planned", "всё, что я запланировал", 11],
+["a snowboarding lesson", "урок катания на сноуборде", 11],
+["a skiing lesson", "урок катания на лыжах", 11],
+["current", "текущий, нынешний", 11],
+["actual", "фактический, реальный", 11],
+["improve my technique", "улучшить свою технику", 11],
+["support a football club", "болеть за футбольный клуб", 11],
+["this season", "в этом сезоне", 11],
+["struggle", "испытывать трудности", 11],
+["hometown club", "клуб родного города", 11],
+["league table", "турнирная таблица", 11],
+["move up the table", "подняться в таблице", 11],
+["top of the table", "вершина турнирной таблицы", 11],
+["get promoted", "выйти в более высокий дивизион", 11],
+["get relegated", "вылететь в низший дивизион", 11],
+["since I was a child", "с самого детства", 11],
+["away match", "выездной матч", 11],
+["home match", "домашний матч", 11],
+["final score", "итоговый счёт", 11],
+["beat a team", "обыграть команду", 11],
+["two-nil", "2:0 (британский английский)", 11],
+["right now", "прямо сейчас", 11],
+["so far", "пока что", 11],
+["That's it for now.", "Пока это всё.", 11],
+["I haven't decided yet.", "Я ещё не решил.", 11],
+["I'm planning to", "Я планирую", 11],
+["I'm looking forward to it.", "Я с нетерпением этого жду.", 11],
+["go on holiday", "поехать в отпуск", 11],
+["be on holiday", "быть в отпуске", 11],
+["recommend it to me", "порекомендовать мне это", 11],
+["spend time", "проводить время", 11],
+["spend money", "тратить деньги", 11],
+["get away from work", "отвлечься от работы", 11],
+["recharge my batteries", "восстановить силы", 11],
+["Good to see you too!", "Тоже рад тебя видеть!", 11],
+["Fakel beat Spartak two-nil.", "Факел обыграл Спартак 2:0.", 11],
+["I'm going to spend most of my time on the beach.", "Я собираюсь провести большую часть времени на пляже.", 11],
+// Lesson 12
+["Customer satisfaction", "Удовлетворённость клиентов", 12],
+["Improve customer satisfaction", "Повысить удовлетворённость клиентов", 12],
+["Set goals", "Поставить цели", 12],
+["Achieve a goal", "Достичь цели", 12],
+["Meet a deadline", "Уложиться в срок", 12],
+["Be responsible for", "Отвечать за", 12],
+["Work on a project", "Работать над проектом", 12],
+["Customer enquiries", "Обращения клиентов", 12],
+["Customer complaints", "Жалобы клиентов", 12],
+["Identify a problem", "Выявить проблему", 12],
+["Root cause", "Первопричина", 12],
+["Fix an issue", "Устранить проблему", 12],
+["Improve a process", "Улучшить процесс", 12],
+["Reduce workload", "Снизить нагрузку", 12],
+["Management team", "Управленческая команда", 12],
+["Be in charge of", "Руководить, отвечать за", 12],
+["Implement", "Внедрять", 12],
+["Automate", "Автоматизировать", 12],
+["Knowledge base", "База знаний", 12],
+["Artificial intelligence", "Искусственный интеллект", 12],
+["Improve efficiency", "Повышать эффективность", 12],
+["Save time", "Экономить время", 12],
+["Reduce costs", "Сокращать расходы", 12],
+["Handle customer enquiries", "Обрабатывать обращения клиентов", 12],
+["More than", "Более чем", 12],
+["Replace", "Заменять", 12],
+["Human error", "Человеческая ошибка", 12],
+["Change the role", "Изменить роль", 12],
+["Directly", "Напрямую", 12],
+["Independently", "Самостоятельно", 12],
+["Instead", "Вместо этого", 12],
+["Less often", "Реже", 12],
+["More often", "Чаще", 12],
+["Interact with", "Взаимодействовать с", 12],
+["Their own", "Их собственный", 12],
+["In the next five years", "В ближайшие пять лет", 12],
+["Analyse", "Анализировать", 12],
+["Analysis", "Анализ", 12],
+["At work", "На работе", 12],
+["In the evenings", "По вечерам", 12],
+["Next year", "В следующем году", 12],
+["Manage AI agents", "Управлять ИИ-агентами", 12],
+// Lesson 13
+["believe", "верить", 13],
+["almost", "почти", 13],
+["tree", "дерево", 13],
+["Christmas tree", "рождественская / новогодняя ёлка", 13],
+["decorate", "украшать", 13],
+["unbelievable", "невероятный", 13],
+["Christmas decorations", "ёлочные украшения", 13],
+["bauble", "ёлочный шарик", 13],
+["bow", "бантик", 13],
+["wrapping paper", "упаковочная бумага", 13],
+["wrap presents", "упаковывать подарки", 13],
+["under the tree", "под ёлкой", 13],
+["festive atmosphere", "праздничная атмосфера", 13],
+["Christmas Eve", "канун Рождества", 13],
+["Do you have any ideas?", "У тебя есть идеи?", 13],
+["What would you recommend?", "Что бы ты порекомендовал?", 13],
+["after that", "после этого", 13],
+["spend time with family", "проводить время с семьёй", 13],
+["celebrate together", "праздновать вместе", 13],
+["exchange presents", "обмениваться подарками", 13],
+["watch fireworks", "смотреть салют", 13],
+["jumper", "свитер", 13],
+["useful", "полезный", 13],
+["tradition", "традиция", 13],
+["midnight", "полночь", 13],
+["by the way", "кстати", 13],
+["make a wish", "загадать желание", 13],
+["at midnight", "в полночь", 13],
+["come true", "сбываться", 13],
+["leave a present", "оставить подарок", 13],
+["believe in magic", "верить в волшебство", 13],
+["childhood", "детство", 13],
+["biscuits", "печенье", 13],
+["favourite", "любимый", 13],
+["LEGO set", "конструктор LEGO", 13],
+["toy", "игрушка", 13],
+["childhood memories", "воспоминания о детстве", 13],
+["grow up", "взрослеть", 13],
+["bicycle", "велосипед", 13],
+["book a flight", "забронировать авиабилет", 13],
+["wake up", "просыпаться", 13],
+["I've already bought the presents.", "Я уже купил подарки.", 13],
+["I'm looking forward to my holiday.", "Я с нетерпением жду отпуска.", 13],
+["When I was a child…", "Когда я был ребёнком…", 13],
+["My parents told me that…", "Мои родители говорили мне, что…", 13],
+// Lesson 14
+["Quiet day", "Спокойный день", 14],
+["Colleague", "Коллега", 14],
+["Go on a business trip", "Поехать в командировку", 14],
+["Alone", "В одиночестве", 14],
+["Deal", "Сделка", 14],
+["Complete a task", "Выполнить задачу", 14],
+["Get things done", "Справиться с делами", 14],
+["Focus on", "Сосредоточиться на", 14],
+["Without interruptions", "Без отвлечений", 14],
+["Be ready to", "Быть готовым что-либо сделать", 14],
+["Accommodation", "Жильё, проживание", 14],
+["Travel around", "Путешествовать по", 14],
+["Stay in one place", "Остановиться в одном месте", 14],
+["I'm glad", "Я рад", 14],
+["Tea plantation", "Чайная плантация", 14],
+["Go on a safari", "Отправиться на сафари", 14],
+["Go on an excursion", "Поехать на экскурсию", 14],
+["Explore", "Исследовать", 14],
+["A couple of", "Пара", 14],
+["Sightseeing", "Осмотр достопримечательностей", 14],
+["Wildlife", "Дикая природа", 14],
+["Local cuisine", "Местная кухня", 14],
+["Relax on the beach", "Отдыхать на пляже", 14],
+["Travel abroad", "Путешествовать за границу", 14],
+["In the wild", "В дикой природе", 14],
+["Mention", "Упоминать", 14],
+["Go back", "Вернуться", 14],
+["Palm tree", "Пальма", 14],
+["Sunset", "Закат", 14],
+["Sunrise", "Рассвет", 14],
+["Dish", "Блюдо", 14],
+["Delicious", "Очень вкусный", 14],
+["Tasty", "Вкусный", 14],
+["Crab", "Краб", 14],
+["Seafood", "Морепродукты", 14],
+["Worth the price", "Стоит своих денег", 14],
+["Overpriced", "Неоправданно дорогой", 14],
+["Scenery", "Пейзаж", 14],
+["One day", "Когда-нибудь", 14],
+["Be interested in", "Интересоваться", 14],
+["Think differently", "Думать иначе", 14],
+["Find a balance", "Найти баланс", 14],
+["Show somebody something", "Показать кому-либо что-либо", 14],
+["Prefer something to something", "Предпочитать одно другому", 14],
+["I've already booked flights and accommodation.", "Я уже забронировал авиабилеты и жильё.", 14],
+["I prefer exploring new places to relaxing on the beach.", "Я предпочитаю исследовать новые места, а не отдыхать на пляже.", 14],
+["The food was better than I expected.", "Еда была лучше, чем я ожидал.", 14],
+["It wasn't worth the price.", "Это не стоило своих денег.", 14],
+["I've never been to Thailand.", "Я никогда не был в Таиланде.", 14]
+];
+// [base, past(alts by "/"), participle(alts by "/"), russian, lesson where met or 0]
+const V = [
+["be","was/were","been","быть",1],["go","went","gone","идти, ехать",1],["see","saw","seen","видеть",1],["eat","ate","eaten","есть",1],
+["buy","bought","bought","покупать",1],["fly","flew","flown","летать",1],["take","took","taken","брать",1],["have","had","had","иметь",1],
+["meet","met","met","встречать",2],["get","got","got/gotten","получать, добираться",2],["leave","left","left","уезжать, оставлять",2],
+["pay","paid","paid","платить",2],["come","came","come","приходить",2],["sleep","slept","slept","спать",2],
+["bring","brought","brought","приносить",4],["drink","drank","drunk","пить",4],["speak","spoke","spoken","говорить",5],
+["win","won","won","выигрывать",5],["lose","lost","lost","проигрывать, терять",5],["think","thought","thought","думать",5],
+["hear","heard","heard","слышать",5],["tell","told","told","рассказывать, сказать",5],["send","sent","sent","отправлять",5],
+["sit","sat","sat","сидеть",5],["keep","kept","kept","хранить, сохранять",6],["cost","cost","cost","стоить",6],
+["do","did","done","делать",0],["make","made","made","делать, создавать",0],["say","said","said","сказать",0],["know","knew","known","знать",0],
+["give","gave","given","давать",0],["find","found","found","находить",7],["feel","felt","felt","чувствовать",0],["wear","wore","worn","носить (одежду)",0],
+["write","wrote","written","писать",0],["read","read","read","читать",0],["begin","began","begun","начинать",0],["choose","chose","chosen","выбирать",8],
+["forget","forgot","forgotten","забывать",0],["put","put","put","класть",0],["stand","stood","stood","стоять",0],["spend","spent","spent","тратить, проводить",0],
+["sell","sold","sold","продавать",0],["understand","understood","understood","понимать",0],["drive","drove","driven","водить машину",0],
+["run","ran","run","бегать",0],["swim","swam","swum","плавать",0],["fall","fell","fallen","падать",0],["break","broke","broken","ломать, разбить",7],
+["catch","caught","caught","ловить, успеть на (поезд)",0],
+// Lesson 11
+["beat", "beat", "beaten", "обыгрывать", 11]
+];
+
+const D = [["Аэропорт", [["Where are you flying today?", "Куда вы сегодня летите?"], ["I'm flying to London.", "Я лечу в Лондон."], ["Do you have any luggage to check in?", "У вас есть багаж для сдачи?"], ["Yes, just one suitcase.", "Да, только один чемодан."]]], ["Паспортный контроль", [["What is the purpose of your visit?", "Какова цель вашего визита?"], ["I'm here on holiday.", "Я здесь в отпуске."], ["How long are you staying?", "На сколько вы приехали?"], ["I'm staying for a week.", "Я остаюсь на неделю."]]], ["Отель", [["Good evening. How can I help you?", "Добрый вечер. Чем могу помочь?"], ["I have a reservation under the name Smith.", "У меня бронь на фамилию Смит."], ["Could I see your passport, please?", "Можно ваш паспорт?"], ["Of course. Here you are.", "Конечно. Вот, пожалуйста."]]], ["Метро", [["Excuse me, how do I get to the city centre?", "Извините, как добраться до центра города?"], ["Take the next train and change at the next station.", "Садитесь на следующий поезд и пересядьте на следующей станции."], ["How long does it take?", "Сколько времени это занимает?"], ["About twenty minutes.", "Около двадцати минут."]]], ["Паб и ресторан", [["What would you like to drink?", "Что будете пить?"], ["I'd like a pint of lager, please.", "Мне пинту светлого пива, пожалуйста."], ["Are you ready to order food?", "Готовы заказать еду?"], ["Yes, I'll have the fish and chips.", "Да, я возьму рыбу с картошкой фри."]]], ["Магазин", [["Can I help you?", "Могу вам помочь?"], ["I'm looking for a present for my wife.", "Я ищу подарок для жены."], ["Would you like to see this one?", "Хотите посмотреть этот вариант?"], ["Yes, please. How much is it?", "Да, пожалуйста. Сколько это стоит?"]]], ["Проблемы в поездке", [["Is everything all right?", "Всё в порядке?"], ["I've lost my bag.", "Я потерял сумку."], ["Where did you last see it?", "Где вы видели её в последний раз?"], ["I think I left it in the taxi.", "Думаю, я оставил её в такси."]]], ["Футбол", [["Which football club do you support?", "За какой футбольный клуб ты болеешь?"], ["I've supported Fakel since I was a child.", "Я болею за Факел с детства."], ["Do you often go to matches?", "Ты часто ходишь на матчи?"], ["Yes, I usually go with my friends.", "Да, обычно я хожу с друзьями."]]], ["Путешествия", [["Have you ever been to Sri Lanka?", "Ты когда-нибудь был на Шри-Ланке?"], ["Yes, I went there two years ago.", "Да, я ездил туда два года назад."], ["Are you going back?", "Собираешься вернуться?"], ["Yes, I'm planning to go there with my family.", "Да, я планирую поехать туда с семьёй."]]], ["Повседневная жизнь", [["How was your day?", "Как прошёл твой день?"], ["It was good. I woke up at around ten.", "Хорошо. Я проснулся около десяти."], ["What did you do after breakfast?", "Что ты делал после завтрака?"], ["I played a video game.", "Я играл в видеоигру."]]], ["Знакомство и работа", [["What do you do?", "Кем ты работаешь?"], ["I'm responsible for customer support.", "Я отвечаю за клиентскую поддержку."], ["How long have you worked there?", "Как давно ты там работаешь?"], ["I've worked for this company for five years.", "Я работаю в этой компании уже пять лет."]]], ["Рабочие задачи", [["What are you working on at the moment?", "Над чем ты сейчас работаешь?"], ["I'm working on a new project.", "Я работаю над новым проектом."], ["What do you need to do next?", "Что тебе нужно сделать дальше?"], ["I need to set goals for my team.", "Мне нужно поставить цели для команды."]]], ["Клиентский сервис", [["How do you improve customer satisfaction?", "Как вы повышаете удовлетворённость клиентов?"], ["We analyse the reasons why customers contact us.", "Мы анализируем причины обращений клиентов."], ["What do you do with the results?", "Что вы делаете с результатами?"], ["We identify problems and fix them.", "Мы выявляем проблемы и устраняем их."]]], ["Искусственный интеллект", [["Do you use AI at work?", "Вы используете ИИ на работе?"], ["Yes, it helps us search our knowledge base.", "Да, он помогает нам искать информацию в базе знаний."], ["Have you implemented any AI projects?", "Вы уже внедрили какие-нибудь ИИ-проекты?"], ["Yes, we've implemented several projects.", "Да, мы внедрили несколько проектов."]]], ["Будущее ИИ", [["How will AI change customer support?", "Как ИИ изменит клиентскую поддержку?"], ["I think employees will manage their own AI agents.", "Думаю, сотрудники будут управлять собственными ИИ-агентами."], ["Will customers contact companies directly?", "Клиенты будут обращаться в компании напрямую?"], ["They will probably do it less often.", "Вероятно, они будут делать это реже."]]], ["Планы и обещания", [["Could you send me the report?", "Можешь прислать мне отчёт?"], ["Sure, I'll send it after the meeting.", "Конечно, пришлю после встречи."], ["What are you going to do tomorrow?", "Что ты собираешься делать завтра?"], ["I'm going to plan our next project.", "Я собираюсь спланировать наш следующий проект."]]], ["Подготовка к праздникам", [["Have you decorated your Christmas tree yet?", "Ты уже нарядил ёлку?"], ["Yes, I've already decorated it.", "Да, я уже её нарядил."], ["Have you bought all the presents yet?", "Ты уже купил все подарки?"], ["I've already bought presents for my wife, but I haven't bought any for my parents yet.", "Я уже купил подарки жене, но ещё не купил родителям."]]], ["Подарки и планы на Новый год", [["What are you going to buy for your parents?", "Что ты собираешься купить родителям?"], ["I haven't decided yet. What would you recommend?", "Я ещё не решил. Что бы ты порекомендовал?"], ["Maybe you could buy them theatre tickets. How are you going to celebrate New Year's Eve?", "Может быть, стоит купить им билеты в театр. Как ты собираешься встретить Новый год?"], ["I'm going to celebrate with my friends in Moscow. After that, I'm going to visit my parents in Voronezh.", "Я собираюсь праздновать с друзьями в Москве. После этого навещу родителей в Воронеже."]]], ["Новогодние традиции и детство", [["Do you have any New Year's traditions in Russia?", "У вас в России есть новогодние традиции?"], ["Yes, we usually make a wish at midnight on New Year's Eve.", "Да, обычно мы загадываем желание в полночь в канун Нового года."], ["What was your favourite New Year's present as a child?", "Каким был твой любимый новогодний подарок в детстве?"], ["It was a LEGO set. I was eight years old.", "Это был конструктор LEGO. Мне было восемь лет."]]], ["Спокойный день на работе", [["How was your day?", "Как прошёл твой день?"], ["It was a quiet day. My colleagues went on a business trip.", "Это был спокойный день. Мои коллеги уехали в командировку."], ["Were you busy at the office?", "Ты был занят в офисе?"], ["I did a lot of different tasks. Now I'm ready to learn English.", "Я выполнил много разных задач. Теперь я готов заниматься английским."]]], ["Планирование семейного отпуска", [["Have you booked your flights and accommodation yet?", "Ты уже забронировал авиабилеты и жильё?"], ["Yes, I've already booked everything for myself, my wife and my parents.", "Да, я уже всё забронировал для себя, жены и родителей."], ["Are you going to travel around the island?", "Вы собираетесь путешествовать по острову?"], ["We're planning to stay in one place and go on a couple of excursions.", "Мы планируем остановиться в одном месте и съездить на пару экскурсий."], ["What are you planning to do?", "Что вы планируете делать?"], ["We're planning to visit tea plantations and go on a safari.", "Мы планируем посетить чайные плантации и съездить на сафари."]]], ["Впечатления от путешествий и предпочтения", [["What did you like most about Sri Lanka?", "Что тебе больше всего понравилось на Шри-Ланке?"], ["I liked the palm trees on the beach and the sunsets.", "Мне понравились пальмы на пляже и закаты."], ["Did you try any local food?", "Ты пробовал местную еду?"], ["I tried rice and curry and crab, but I don't think the crab was worth the price.", "Я попробовал рис с карри и краба, но думаю, что краб не стоил своих денег."], ["Why did you decide to go back?", "Почему вы решили вернуться?"], ["It's my wife's favourite place, and I want to show my parents the beautiful scenery.", "Это любимое место моей жены, и я хочу показать родителям красивые пейзажи."], ["Do you prefer relaxing on the beach or exploring new places?", "Ты предпочитаешь отдыхать на пляже или исследовать новые места?"], ["I prefer exploring new places to relaxing on the beach, but my wife thinks differently. We need to find a balance.", "Я предпочитаю исследовать новые места, а не отдыхать на пляже, но моя жена думает иначе. Нам нужно найти баланс."]]]];
+
+/* ---------- STATE ---------- */
+const INTERVALS = [0,1,3,7,14,30]; // days per box
+const DAY = 864e5;
+function hash(s){let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return (h>>>0).toString(36)}
+const cards = W.map(([en,ru,l])=>({id:"w"+hash(en),en,ru,l,sentence:/[.?!]$/.test(en)&&en.split(" ").length>3}));
+const verbs = V.map(([b,p,pp,ru,l])=>({id:"v"+hash(b),kind:"v",b,p,pp,ru,l}));
+const dialogues = D.map(([topic,pairs])=>({id:"d"+hash(topic),kind:"d",topic,pairs,en:pairs.map(p=>p[0]).join(" ")}));
+cards.forEach(c=>c.kind="w");
+const GOAL = 15;
+
+const imported = {"progress":{},"days":{}};
+const prefs = loadLocal("ok-prefs") || {};
+const MAXL = Math.max(...Object.keys(LESSONS).map(Number));
+const st = {
+  topic: "",
+  dialogDir: prefs.dialogDir === "ru" ? "ru" : "en",
+  tab: prefs.tab || "words",
+  lessons: new Set(prefs.lessons || [1,2,3,4,5,6,7]),
+  dir: prefs.dir || "en",          // en: English on front
+  kind: prefs.kind || "all",       // all | words | sentences
+  verbMode: prefs.verbMode || "cards", // cards | test
+  verbSet: prefs.verbSet || "lessons", // lessons | all
+  progress: loadLocal("ok-progress") || imported.progress, // id -> {b,d,t}
+  days: loadLocal("ok-days") || imported.days,          // "YYYY-MM-DD" -> cards answered
+  quick: false,
+  queue: [], pos: 0, total: 0, flipped: false, extra: false, answeredTest:false
+};
+// lessons added since the last visit are switched on automatically
+for(let n=(prefs.maxLesson||6)+1;n<=MAXL;n++) st.lessons.add(n);
+
+function loadLocal(k){try{const v=localStorage.getItem(k);return v?JSON.parse(v):null}catch(e){return null}}
+function saveLocal(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function savePrefs(){saveLocal("ok-prefs",{tab:st.tab,lessons:[...st.lessons],dir:st.dir,dialogDir:st.dialogDir,kind:st.kind,verbMode:st.verbMode,verbSet:st.verbSet,maxLesson:MAXL})}
+
+/* Progress is private to the current browser. */
+function scheduleSave(){saveLocal("ok-progress",st.progress);saveLocal("ok-days",st.days);}
+/* ---------- SCHEDULING ---------- */
+function rec(id){return st.progress[id]}
+function isDue(id,now){const r=rec(id);return !r || r.d<=now}
+function pool(){
+  if(st.tab==="mist") return dialogues.filter(c=>!st.topic || c.topic===st.topic);
+  if(st.tab==="verbs") return st.verbSet==="all"?verbs:verbs.filter(v=>v.l>0 && st.lessons.has(v.l));
+  return cards.filter(c=>st.lessons.has(c.l) && (st.kind==="all" || (st.kind==="sentences")===c.sentence));
+}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+function quickQueue(){
+  const now=Date.now();
+  const words=cards.filter(c=>st.lessons.has(c.l)), vs=verbs.filter(v=>v.l>0);
+  const pick=(list,n)=>{
+    const due=shuffle(list.filter(c=>isDue(c.id,now))).sort((a,b)=>(rec(a.id)?rec(a.id).d:0)-(rec(b.id)?rec(b.id).d:0));
+    const rest=shuffle(list.filter(c=>!isDue(c.id,now))).sort((a,b)=>rec(a.id).b-rec(b.id).b);
+    return [...due,...rest].slice(0,n);
+  };
+  const m=pick(dialogues,2), v=pick(vs,3), w=pick(words,GOAL-m.length-v.length);
+  st.queue=shuffle([...m,...v,...w]); st.pos=0; st.total=st.queue.length; st.flipped=false; st.extra=false; st.answeredTest=false; st.quick=true;
+}
+function buildQueue(force){
+  st.quick=false;
+  const now=Date.now(), p=pool();
+  let due = force ? p.slice() : p.filter(c=>isDue(c.id,now));
+  const seen = shuffle(due.filter(c=>rec(c.id))).sort((a,b)=>rec(a.id).d-rec(b.id).d);
+  const fresh = shuffle(due.filter(c=>!rec(c.id)));
+  st.queue=[...seen,...fresh]; st.pos=0; st.total=st.queue.length; st.flipped=false; st.extra=!!force; st.answeredTest=false;
+}
+function grade(ok){
+  const c=st.queue[st.pos]; if(!c) return;
+  const r=rec(c.id)||{b:0,d:0};
+  const now=Date.now();
+  if(ok){ const b=Math.min(r.b+ (rec(c.id)?1:2),INTERVALS.length-1); st.progress[c.id]={b,d:now+INTERVALS[b]*DAY - 36e5,t:now} }
+  else { st.progress[c.id]={b:0,d:now,t:now}; const at=Math.min(st.pos+4,st.queue.length); st.queue.splice(at,0,c) }
+  const k=dayKey(new Date()); st.days[k]=(st.days[k]|0)+1;
+  st.pos++; st.flipped=false; st.answeredTest=false;
+  scheduleSave(); render();
+}
+
+/* ---------- RENDER ---------- */
+const $=id=>document.getElementById(id);
+function esc(s){return String(s).replace(/[&<>"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]))}
+const SPK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+const canSpeak = "speechSynthesis" in window;
+function speak(text){
+  if(!canSpeak) return;
+  try{ speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text.replace(/\(.*?\)/g,"").replace(/—/g,",").replace(/\//g,","));
+    const vs=speechSynthesis.getVoices(); const v=vs.find(x=>x.lang==="en-GB")||vs.find(x=>x.lang&&x.lang.startsWith("en"));
+    if(v) u.voice=v; u.lang="en-GB"; u.rate=.9; speechSynthesis.speak(u);
+  }catch(e){}
+}
+function dayKey(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function plural(n,one,few,many){const m10=n%10,m100=n%100;if(m10===1&&m100!==11)return one;if(m10>=2&&m10<=4&&(m100<10||m100>=20))return few;return many}
+function streak(){
+  const d=new Date(); let n=0;
+  if((st.days[dayKey(d)]|0)<GOAL) d.setDate(d.getDate()-1);
+  while((st.days[dayKey(d)]|0)>=GOAL){ n++; d.setDate(d.getDate()-1) }
+  return n;
+}
+function renderToday(){
+  const t=st.days[dayKey(new Date())]|0, s=streak();
+  $("today-n").textContent = t>=GOAL ? `${t} — цель выполнена` : `${t} из ${GOAL}`;
+  $("today-bar").style.width=Math.min(t/GOAL,1)*100+"%";
+  $("streak").textContent=s;
+  $("streak-l").innerHTML = s ? `${plural(s,"день","дня","дней")}<br>подряд` : "начните<br>серию";
+  $("streak-box").classList.toggle("off",!s);
+  $("quick").setAttribute("aria-pressed",st.quick);
+}
+function knownCount(list){return list.filter(c=>{const r=rec(c.id);return r&&r.b>=3}).length}
+function updateStats(){
+  const p=pool(), now=Date.now();
+  $("st-due").textContent=p.filter(c=>isDue(c.id,now)).length;
+  $("st-known").textContent=knownCount(p);
+  $("st-total").textContent=p.length;
+}
+function lessonChips(){
+  const list = st.tab==="verbs"?verbs:cards;
+  return Object.entries(LESSONS).map(([n,name])=>{
+    n=+n; const items=list.filter(c=>c.l===n); if(!items.length) return "";
+    const on=st.lessons.has(n);
+    return `<button class="chip" style="--c:var(--l${n})" aria-pressed="${on}" data-lesson="${n}"><span class="dot"></span>${n}. ${name} <span class="n">${knownCount(items)}/${items.length}</span></button>`;
+  }).join("");
+}
+function renderControls(){
+  let h="";
+  if(st.quick){
+    h+=`<p class="mist-note">Короткая сессия: слова из выбранных уроков, неправильные глаголы и диалоги. Чтобы выйти, нажмите «5 минут» ещё раз или выберите раздел.</p>`;
+  } else if(st.tab==="mist"){
+    h+=`<p class="mist-note">Читайте эталонные диалоги или воспроизводите английские реплики по русскому тексту.</p>`;
+    h+=`<div class="row"><span class="label">Режим</span><button class="chip plain" data-ddir="en" aria-pressed="${st.dialogDir==="en"}">English → русский</button><button class="chip plain" data-ddir="ru" aria-pressed="${st.dialogDir==="ru"}">Русский → English</button></div>`;
+    h+=`<div class="row"><span class="label">Тема</span><select id="topic" aria-label="Тема диалога"><option value="">Все темы</option>${D.map(([t])=>`<option ${st.topic===t?"selected":""}>${esc(t)}</option>`).join("")}</select></div>`;
+  } else if(st.tab==="words"){
+    h+=`<div class="row"><span class="label">Уроки</span>${lessonChips()}</div>`;
+    h+=`<div class="row"><span class="label">Сторона</span>
+      <button class="chip plain" data-dir="en" aria-pressed="${st.dir==="en"}">English → русский</button>
+      <button class="chip plain" data-dir="ru" aria-pressed="${st.dir==="ru"}">Русский → English</button></div>`;
+    h+=`<div class="row"><span class="label">Что</span>
+      <button class="chip plain" data-kind="all" aria-pressed="${st.kind==="all"}">Всё</button>
+      <button class="chip plain" data-kind="words" aria-pressed="${st.kind==="words"}">Слова и короткие фразы</button>
+      <button class="chip plain" data-kind="sentences" aria-pressed="${st.kind==="sentences"}">Предложения</button></div>`;
+  } else {
+    h+=`<div class="row"><span class="label">Режим</span>
+      <button class="chip plain" data-vmode="cards" aria-pressed="${st.verbMode==="cards"}">Карточки</button>
+      <button class="chip plain" data-vmode="test" aria-pressed="${st.verbMode==="test"}">Проверка: впишите формы</button></div>`;
+    h+=`<div class="row"><span class="label">Глаголы</span>
+      <button class="chip plain" data-vset="lessons" aria-pressed="${st.verbSet==="lessons"}">Из наших уроков</button>
+      <button class="chip plain" data-vset="all" aria-pressed="${st.verbSet==="all"}">Все ${verbs.length}</button></div>`;
+    if(st.verbSet==="lessons") h+=`<div class="row"><span class="label">Уроки</span>${lessonChips()}</div>`;
+  }
+  $("controls").innerHTML=h;
+  if($("topic")) $("topic").onchange=e=>{st.topic=e.target.value;buildQueue();render()};
+}
+function renderArea(){
+  const area=$("area"), c=st.queue[st.pos];
+  const left=Math.max(st.queue.length-st.pos,0);
+  $("q-left").textContent = left ? `Осталось: ${left}` : "";
+  $("q-mode").textContent = st.quick ? `Короткая сессия: ${GOAL} карточек` : st.extra ? "Повтор всего подряд" : "Карточки на сегодня";
+  $("q-bar").style.width = st.queue.length ? (st.pos/st.queue.length*100)+"%" : "100%";
+  if(!c && st.quick){
+    area.innerHTML=`<div class="done"><h2>Готово!</h2><p>Короткая сессия пройдена. Если хотите, продолжайте в любом разделе выше.</p><button id="quick-again">Ещё 5 минут</button></div>`;
+    $("quick-again").onclick=()=>{quickQueue();render()};
+    return;
+  }
+  if(!c){
+    const p=pool();
+    area.innerHTML = p.length ? `<div class="done"><h2>На сегодня всё</h2>
+      <p>Все карточки из выбранных уроков повторены. Те, что вы знаете, вернутся через несколько дней. Чем лучше вы их помните, тем реже они будут появляться.</p>
+      <button id="again-all">Повторить всё ещё раз</button></div>`
+      : `<div class="done"><h2>Нечего показать</h2><p>Выберите хотя бы один урок выше.</p></div>`;
+    const b=$("again-all"); if(b) b.onclick=()=>{buildQueue(true);render()};
+    return;
+  }
+  if(c.kind==="v" && st.verbMode==="test" && !st.quick) return renderTest(c);
+  if(c.kind==="d"){
+    const ruFirst=st.dialogDir==="ru", showEn=!ruFirst||st.flipped;
+    area.innerHTML=`<section class="dialogue"><h2>${esc(c.topic)}</h2><button class="chip plain" id="translate">${ruFirst?(st.flipped?"Скрыть английский текст":"Показать английский текст"):(st.flipped?"Скрыть перевод":"Показать перевод")}</button>${c.pairs.map(([en,ru],i)=>`<div class="utterance"><div class="meta">${i%2?"B":"A"}${canSpeak&&showEn?`<button class="speak" data-say="${esc(en)}" aria-label="Прослушать реплику">${SPK}</button>`:""}</div><div class="dialog-en">${esc(ruFirst?ru:en)}</div>${st.flipped?`<div class="sub">${esc(ruFirst?en:ru)}</div>`:""}</div>`).join("")}${canSpeak&&showEn?`<button class="chip plain" data-say="${esc(c.en)}">▶ Весь диалог</button>`:""}</section><div class="answer" style="margin-top:14px"><button class="btn-again" id="b-again">Ещё раз</button><button class="btn-know" id="b-know">Знаю</button></div>`;
+    $("translate").onclick=flip; $("b-again").onclick=()=>grade(false); $("b-know").onclick=()=>grade(true); area.querySelectorAll("[data-say]").forEach(b=>b.onclick=()=>speak(b.dataset.say)); return;
+  }
+  const lesson = c.l ? `<span class="lesson-tag" style="--c:var(--l${c.l})">Урок ${c.l}</span>` : `<span>Полезный глагол</span>`;
+  let front, back;
+  if(c.kind==="v"){
+    front=`<div class="term">${esc(c.b)}</div><div class="sub">${esc(c.ru)}</div>`;
+    back=`<div class="sub">${esc(c.ru)}</div><div class="forms">
+      <div><span>V1</span><b>${esc(c.b)}</b></div><div><span>Past</span><b>${esc(c.p)}</b></div><div><span>V3</span><b>${esc(c.pp)}</b></div></div>`;
+  } else {
+    const en=`<div class="term${c.en.length>34?" long":""}">${esc(c.en)}</div>`;
+    const ru=`<div class="term${c.ru.length>34?" long":""}">${esc(c.ru)}</div>`;
+    front = st.dir==="en"?en:ru;
+    back = st.dir==="en" ? `<div class="sub">${esc(c.en)}</div>${ru}` : `<div class="sub">${esc(c.ru)}</div>${en}`;
+  }
+  const say = c.kind==="v" ? `${c.b}, ${c.p.replace("/"," or ")}, ${c.pp.replace("/"," or ")}` : c.en;
+  const spk = canSpeak ? `<button class="speak" data-say="${esc(say)}" aria-label="Послушать произношение">${SPK}</button>` : "";
+  const frontSpk = (c.kind==="w" && st.dir==="en") ? spk : "";
+  area.innerHTML = `<div class="stage"><div class="card${st.flipped?" flipped":""}" id="card" role="button" tabindex="0" aria-label="Перевернуть карточку">
+      <div class="face front"><div class="meta">${lesson}${frontSpk}</div><div class="main">${front}</div><div class="hint">Нажмите, чтобы перевернуть</div></div>
+      <div class="face back" aria-hidden="${!st.flipped}"><div class="meta">${lesson}${spk}</div><div class="main">${back}</div><div class="hint">Вы вспомнили правильно?</div></div>
+    </div></div>
+    <div class="answer" style="margin-top:14px">
+      ${st.flipped
+        ? `<button class="btn-again" id="b-again">Ещё раз<small>покажу снова скоро</small></button>
+           <button class="btn-know" id="b-know">Знаю<small>отложу на несколько дней</small></button>`
+        : `<button class="btn-flip" id="b-flip">Показать ответ</button>`}
+    </div>`;
+  const card=$("card");
+  card.onclick=e=>{ if(e.target.closest(".speak")) return; flip() };
+  card.onkeydown=e=>{ if(e.key==="Enter"){e.preventDefault();flip()} };
+  area.querySelectorAll(".speak").forEach(b=>b.onclick=e=>{e.stopPropagation();speak(b.dataset.say)});
+  if($("b-flip")) $("b-flip").onclick=flip;
+  if($("b-again")) $("b-again").onclick=()=>grade(false);
+  if($("b-know")) $("b-know").onclick=()=>grade(true);
+}
+function norm(s){return s.trim().toLowerCase().replace(/\s+/g," ")}
+function okForm(input, answer){
+  const a=norm(input); if(!a) return false;
+  const alts=answer.split("/").map(norm);
+  return alts.includes(a) || a===alts.join("/") || a===alts.join(" or ") || a===alts.join(", ");
+}
+function renderTest(c){
+  const lesson = c.l ? `<span class="lesson-tag" style="--c:var(--l${c.l})">Урок ${c.l}</span>` : `<span>Полезный глагол</span>`;
+  $("area").innerHTML = `<div class="face" style="position:relative">
+      <div class="meta">${lesson}${canSpeak?`<button class="speak" data-say="${esc(c.b)}" aria-label="Послушать">${SPK}</button>`:""}</div>
+      <div class="main"><div class="term">${esc(c.b)}</div><div class="sub">${esc(c.ru)}</div></div>
+      <form class="test" id="vtest" autocomplete="off">
+        <div class="fields">
+          <div><label for="in-past">Past Simple (V2)</label><input id="in-past" autocapitalize="off" spellcheck="false"></div>
+          <div><label for="in-pp">Past Participle (V3)</label><input id="in-pp" autocapitalize="off" spellcheck="false"></div>
+        </div>
+        <div class="feedback" id="fb" aria-live="polite"></div>
+        <div class="answer"><button type="submit" class="btn-flip" id="b-check">Проверить</button></div>
+      </form></div>`;
+  $("area").querySelector(".speak")?.addEventListener("click",e=>{e.preventDefault();speak(c.b)});
+  const f=$("vtest"), ip=$("in-past"), ipp=$("in-pp");
+  setTimeout(()=>{ try{ ip.focus({preventScroll:true}) }catch(e){} },0);
+  f.onsubmit=e=>{
+    e.preventDefault();
+    if(st.answeredTest){ grade(st.lastOk); return }
+    const a=okForm(ip.value,c.p), b=okForm(ipp.value,c.pp);
+    ip.classList.add(a?"ok":"bad"); ipp.classList.add(b?"ok":"bad");
+    ip.readOnly=ipp.readOnly=true;
+    st.answeredTest=true; st.lastOk=a&&b;
+    $("fb").innerHTML = (a&&b) ? `<span class="good">Верно!</span> ${esc(c.b)} — ${esc(c.p)} — ${esc(c.pp)}`
+      : `<span class="wrong">Правильно:</span> ${esc(c.b)} — <b>${esc(c.p)}</b> — <b>${esc(c.pp)}</b>`;
+    if(canSpeak) speak(`${c.b}, ${c.p.replace("/"," or ")}, ${c.pp.replace("/"," or ")}`);
+    $("b-check").textContent="Дальше";
+    $("b-check").focus();
+  };
+}
+function flip(){ st.flipped=!st.flipped; render() }
+function render(){ renderControls(); renderArea(); updateStats(); renderToday();
+  $("tab-words").setAttribute("aria-selected",st.tab==="words"&&!st.quick); $("tab-verbs").setAttribute("aria-selected",st.tab==="verbs"&&!st.quick);
+  $("tab-mist").setAttribute("aria-selected",st.tab==="mist"&&!st.quick) }
+
+/* ---------- EVENTS ---------- */
+$("controls").addEventListener("click",e=>{
+  const b=e.target.closest("button"); if(!b) return;
+  if(b.dataset.lesson){ const n=+b.dataset.lesson; st.lessons.has(n)?st.lessons.delete(n):st.lessons.add(n) }
+  else if(b.dataset.ddir){st.dialogDir=b.dataset.ddir;st.flipped=false;savePrefs();render();return}
+  else if(b.dataset.dir) st.dir=b.dataset.dir;
+  else if(b.dataset.kind) st.kind=b.dataset.kind;
+  else if(b.dataset.vmode) st.verbMode=b.dataset.vmode;
+  else if(b.dataset.vset) st.verbSet=b.dataset.vset;
+  savePrefs();
+  if(b.dataset.dir){ st.flipped=false; render(); return }      // same queue, other side
+  if(b.dataset.vmode){ st.answeredTest=false; st.flipped=false; render(); return }
+  buildQueue(); render();
+});
+$("tab-words").onclick=()=>{st.tab="words";savePrefs();buildQueue();render()};
+$("tab-verbs").onclick=()=>{st.tab="verbs";savePrefs();buildQueue();render()};
+$("tab-mist").onclick=()=>{st.tab="mist";savePrefs();buildQueue();render()};
+$("quick").onclick=()=>{ if(st.quick){ buildQueue(); } else { quickQueue(); } render() };
+document.addEventListener("keydown",e=>{
+  if(e.target.matches("input")) return;
+  const cur=st.queue[st.pos]; if(!cur) return;
+  if(cur.kind==="v"&&st.verbMode==="test"&&!st.quick) return;
+  if(e.code==="Space"){ if(e.target.closest("#controls,.seg,.foot")) return; e.preventDefault(); flip() }
+  else if(st.flipped && e.key==="1") grade(false);
+  else if(st.flipped && e.key==="2") grade(true);
+});
+function bindReset(){
+  $("reset").onclick=()=>{
+    $("reset-wrap").innerHTML=`<span class="confirm">Сбросить весь прогресс? <button class="danger" id="r-yes">Да, сбросить</button><button id="r-no">Отмена</button></span>`;
+    $("r-yes").onclick=()=>{ st.progress={}; st.days={}; scheduleSave(); buildQueue(); render(); restoreReset() };
+    $("r-no").onclick=restoreReset;
+  };
+}
+function restoreReset(){ $("reset-wrap").innerHTML=`<button id="reset">Сбросить прогресс</button>`; bindReset() }
+bindReset();
+if(canSpeak){ try{ speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged=()=>{} }catch(e){} }
+
+buildQueue(); render();
+</script>
+
+<script>
+if ('serviceWorker' in navigator && location.protocol==='https:') {
+  window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+}
+</script></body></html>
